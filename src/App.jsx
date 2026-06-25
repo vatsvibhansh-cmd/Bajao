@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, 
   Search, Home, Library, Heart, Radio, Music2, Disc, 
-  FolderUp, Plus, Minus, Shuffle, X, ListMusic, History
+  FolderUp, Plus, Minus, Shuffle, X, ListMusic, History, Menu
 } from 'lucide-react';
 import './index.css';
-
+import logoUrl from './assets/logo.png';
 export default function App() {
   // Navigation & Queues
   const [currentView, setCurrentView] = useState('home'); // 'home', 'search', or playlistId
@@ -37,6 +37,7 @@ export default function App() {
   const [isPlaylistModalOpen, setIsPlaylistModalOpen] = useState(false);
   const [songToAdd, setSongToAdd] = useState(null);
   const [newPlaylistName, setNewPlaylistName] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const audioRef = useRef(new Audio());
   const progressContainerRef = useRef(null);
@@ -436,11 +437,22 @@ export default function App() {
 
   return (
     <div className="app-container">
+      {/* Mobile Sidebar Overlay */}
+      <div 
+        className={`sidebar-overlay ${isMobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setIsMobileMenuOpen(false)}
+      ></div>
+
       {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="logo-container">
-          <Disc className="logo-icon" size={32} />
-          <span>Bajao</span>
+      <aside className={`sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
+        <div className="logo-container" style={{ justifyContent: 'space-between', width: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img src={logoUrl} alt="Bajao Logo" className="logo-icon" style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: '4px' }} />
+            <span>Bajao</span>
+          </div>
+          <button className="mobile-menu-btn" onClick={() => setIsMobileMenuOpen(false)}>
+            <X size={24} />
+          </button>
         </div>
         
         <nav className="nav-menu">
@@ -514,6 +526,9 @@ export default function App() {
       {/* Main Content */}
       <main className="main-content">
         <header className="top-header">
+          <button className="mobile-menu-btn" onClick={() => setIsMobileMenuOpen(true)}>
+            <Menu size={24} />
+          </button>
           <form className="search-bar" onSubmit={handleSearchSubmit}>
             <Search size={20} color="var(--text-secondary)" />
             <input 
@@ -524,7 +539,7 @@ export default function App() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </form>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <div className="header-actions" style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--bg-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <History size={16} title="Playing History Active" />
             </div>
